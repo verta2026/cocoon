@@ -48,7 +48,12 @@ class FcmService : FirebaseMessagingService() {
             // Android 10+ blocks background activity starts: set directly when the app
             // is foreground; otherwise post a tappable notification — the tap is the
             // user interaction that lets the alarm intent through.
-            val fg = try {
+            // 悬浮窗权限（应用锁遮罩已要过）本身就是后台起 Activity 的豁免项——
+            // 有它就直接设，不必退化成"等她点一下"。
+            val canOverlay = try {
+                android.provider.Settings.canDrawOverlays(this)
+            } catch (e: Exception) { false }
+            val fg = canOverlay || try {
                 val am = getSystemService(Context.ACTIVITY_SERVICE) as android.app.ActivityManager
                 am.runningAppProcesses?.any {
                     it.pid == android.os.Process.myPid() &&

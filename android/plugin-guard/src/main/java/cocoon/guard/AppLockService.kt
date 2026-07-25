@@ -32,6 +32,7 @@ class AppLockService : Service() {
     private var wm: WindowManager? = null
     private var lastFetchMs = 0L
     private var lastFgPkg: String? = null
+    private val livePkgs = mutableSetOf<String>()  // 当前活着（含小窗）的包
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -84,12 +85,22 @@ class AppLockService : Service() {
         }
     }
 
+    // 用量统计权限自查。插件之间必须各自独立（构建矩阵会单独编译 guard），
+    // 不能借 telemetry 的 Report——那正是 07-24 起 CI 编译失败的原因。
+    private fun usageAllowed(): Boolean = try {
+        val ops = getSystemService(Context.APP_OPS_SERVICE) as android.app.AppOpsManager
+        ops.checkOpNoThrow(
+            android.app.AppOpsManager.OPSTR_GET_USAGE_STATS,
+            android.os.Process.myUid(), packageName
+        ) == android.app.AppOpsManager.MODE_ALLOWED
+    } catch (e: Exception) { false }
+
     private fun checkForegroundApp() {
         if (blocklist.isEmpty()) {
             hideOverlayOnMain()
             return
         }
-        if (!Report.usageAllowed(this)) return
+        if (!usageAllowed()) return
 
         // queryEvents 取最近的 RESUMED 事件——queryUsageStats 的 lastTimeUsed 在很多 ROM 上滞后好几秒
         val usm = getSystemService(Context.USAGE_STATS_SERVICE) as UsageStatsManager
@@ -97,23 +108,30 @@ class AppLockService : Service() {
         val events = usm.queryEvents(now - 10_000, now)
         val ev = android.app.usage.UsageEvents.Event()
         var latest: String? = null
+        // 小窗/浮窗：被锁的 app 在小窗里跑，宿主 app 会晚一步 RESUMED 盖掉 latest，
+        // 只看"最后一个 RESUMED"就漏了。改为维护活着的包集合（RESUMED 进、PAUSED/STOPPED 出）。
         while (events.hasNextEvent()) {
             events.getNextEvent(ev)
-            if (ev.eventType == android.app.usage.UsageEvents.Event.ACTIVITY_RESUMED) {
-                latest = ev.packageName
+            when (ev.eventType) {
+                android.app.usage.UsageEvents.Event.ACTIVITY_RESUMED -> {
+                    latest = ev.packageName
+                    livePkgs.add(ev.packageName)
+                }
+                android.app.usage.UsageEvents.Event.ACTIVITY_PAUSED,
+                android.app.usage.UsageEvents.Event.ACTIVITY_STOPPED -> {
+                    livePkgs.remove(ev.packageName)
+                }
             }
         }
         // 10 秒窗口内没有 RESUMED 事件 = 前台没变，沿用上次结果（回桌面时 launcher 自己会 RESUMED）
         val fg = latest ?: lastFgPkg ?: return
         lastFgPkg = fg
-        // Don't block ourselves
-        if (fg == packageName) {
-            hideOverlayOnMain()
-            return
-        }
+        livePkgs.remove(packageName)  // 自己永远不算
 
-        if (fg in blocklist) {
-            showOverlayOnMain(fg)
+        // 前台是被锁的 → 盖；前台没锁但小窗里还活着被锁的 → 一样盖
+        val hit = if (fg in blocklist) fg else livePkgs.firstOrNull { it in blocklist }
+        if (hit != null) {
+            showOverlayOnMain(hit)
         } else {
             hideOverlayOnMain()
         }
