@@ -4,6 +4,8 @@
 // pending 期间禁点+转圈。切回 tmux 要等 TUI 启动（最长约 120s），fetch 超时给 150s。
 // 409 把后端 detail 原文放 toast；网络错误统一“切换失败，稍后再试”。
 // 公共 cocoon 默认不带 driver provider：GET 失败时整行不渲染。
+// 参考状态：组件契约测试和生产构建已通过，但 stock Cocoon 不含 SDK driver，
+// 尚未做开源仓库环境下的端到端模式交接；集成方需自行实现并验证 /driver。
 import { useEffect, useRef, useState } from 'react'
 import { API, HEADERS } from '../lib/api.js'
 
