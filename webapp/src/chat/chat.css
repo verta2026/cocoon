@@ -289,6 +289,32 @@ textarea::placeholder { color: var(--c-muted); }
   text-align: left; font-family: inherit;
 }
 .sb-icon { width: 20px; text-align: center; color: var(--c-muted); font-size: 0.9rem; flex-shrink: 0; }
+.drv-row { cursor: default; }
+.drv-busy {
+  width: 7px; height: 7px; border-radius: 50%; background: var(--c-muted);
+  opacity: 0.75; flex-shrink: 0;
+}
+.drv-seg { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; }
+.drv-opt {
+  border: 1px solid var(--c-border); background: none; color: var(--c-muted);
+  font-family: inherit; font-size: 0.72rem; line-height: 1; padding: 5px 10px;
+  border-radius: 999px; cursor: pointer;
+}
+.drv-opt.on { background: var(--c-accent); border-color: var(--c-accent); color: #fff; }
+.drv-opt:disabled { opacity: 0.55; cursor: default; }
+.drv-spin {
+  width: 11px; height: 11px; border-radius: 50%; flex-shrink: 0;
+  border: 1.5px solid var(--c-border); border-top-color: var(--c-accent);
+  animation: spin 0.7s linear infinite;
+}
+.drv-toast {
+  position: fixed; left: 50%; transform: translateX(-50%);
+  top: calc(env(safe-area-inset-top, 0px) + 18px); z-index: 120;
+  background: rgba(30, 30, 30, 0.88); color: #fff; font-size: 13px;
+  padding: 8px 18px; border-radius: 999px; animation: fade-in 0.2s ease;
+  max-width: 82vw; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
 .sb-note { padding: 2px 18px 8px; min-height: 18px; font-size: 0.68rem; color: var(--c-muted); }
 .sb-status {
   padding: 12px 18px calc(env(safe-area-inset-bottom, 0px) + 12px);

@@ -202,6 +202,7 @@ Every cocoon-driven launch then carries the flag, and stale channel state from d
 - **Typing indicator** — shows when Claude is thinking
 - **Auto-dismiss prompts** — handles resume, rating and folder-trust prompts automatically (the settings warning stays manual unless explicitly enabled)
 - **Terminal view** — see raw Claude Code output via sidebar toggle
+- **Optional driver switch (reference integration)** — deployments with a `/driver` provider can hand a session between tmux, full SDK and lean SDK modes; component tests and builds pass, but stock Cocoon does not ship that backend and the handoff is not end-to-end tested here
 - **Emoji reactions & quote replies** — long-press a bubble to react or quote (structured frontend)
 - **Stickers** — upload once, send from the emoji panel (structured frontend)
 - **Wallpaper theming** — UI colors derived from your wallpaper (structured frontend)

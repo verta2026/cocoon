@@ -49,6 +49,7 @@ Optional — the page degrades when these 404:
 
 | Path | Purpose |
 |---|---|
+| `GET/POST /driver` | reference integration for optional tmux / full SDK / lean SDK status and handoff; component/build tested, but not end-to-end tested in stock Cocoon because the repository does not ship a driver provider; the sidebar control stays hidden when absent |
 | `GET /music/url?id=`, `GET /music-stream` | music player resolver — integrator-provided, the reference bridge does not ship one |
 | `GET /extensions` | link registry rendered into the sidebar 扩展 block |
 
