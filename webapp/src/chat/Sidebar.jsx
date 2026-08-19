@@ -4,6 +4,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { API, CFG, HEADERS, ID } from '../lib/api.js'
 import { LOOK, uploadToServer, saveLook, shrinkImage } from '../lib/look.js'
+import DriverSwitch from './DriverSwitch.jsx'
 
 // 侧栏三个页面跳转的目标。cocoon 部署里编辑器/terminal/首页都由 API 基座服务，
 // 默认拼 API 前缀即可；套在别的后端前面时（编辑器是独立静态页等），用 CFG 指路。
@@ -188,6 +189,7 @@ export default function Sidebar({ mode, theme, offline, onClose, onToggleMode, o
                   post('/forge-auto-reload', { paused: !forgePaused, force: true })
                     .then(r => r.json()).then(d => setForgePaused(!!d.paused)).catch(() => {})
                 }} />
+              <DriverSwitch />
               {(extras.some(x => x.section !== 'top') || exts.length > 0) && (
                 <>
                   <div className="sb-title">扩展</div>
